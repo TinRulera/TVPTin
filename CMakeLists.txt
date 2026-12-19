@@ -77,8 +77,6 @@ target_link_libraries(tvp PRIVATE
         ${PUGIXML_LIBRARIES}
         )
 
-target_link_options(tvp PUBLIC -flto=auto)
-
 # Option to disable OTS Stats
 option(ENABLE_OTS_STATISTICS "OTS Statistics" ON)
 if (ENABLE_OTS_STATISTICS)
