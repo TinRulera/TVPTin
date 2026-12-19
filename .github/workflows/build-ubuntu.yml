@@ -11,6 +11,7 @@ on:
       - src/**
       - CMakeLists.txt
       - CMakePresets.json
+      - .github/workflows/build-ubuntu.yml
 
   pull_request:
     paths:
@@ -18,19 +19,21 @@ on:
       - src/**
       - CMakeLists.txt
       - CMakePresets.json
+      - .github/workflows/build-ubuntu.yml
 
   workflow_dispatch:
 
 jobs:
   build-ubuntu:
     name: ubuntu-${{ matrix.buildtype }}-luajit=${{ matrix.luajit }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       actions: read
       contents: read
       security-events: write
 
     strategy:
+      fail-fast: false
       matrix:
         buildtype: [Debug, Release]
         luajit: [on, off]
@@ -46,16 +49,18 @@ jobs:
           queries: +security-extended,security-and-quality
         if: matrix.buildtype == 'Debug' && matrix.luajit == 'on'
 
-      - name: Get latest CMake
-        # Using 'latest' branch, the latest CMake is installed.
+      - name: Get compatible CMake and Ninja
         uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: '3.31.8'
+          ninjaVersion: '1.12.1'
 
       - name: Install dependencies
         run: >
           sudo apt update -q &&
           sudo apt install -yq build-essential
-          libfmt-dev libluajit-5.1-dev libmysqlclient-dev libpugixml-dev
-          libboost-iostreams-dev libboost-locale-dev libboost-system-dev
+          libfmt-dev libluajit-5.1-dev liblua5.4-dev libmysqlclient-dev libpugixml-dev libssl-dev
+          libboost-iostreams-dev libboost-locale-dev libboost-system-dev libboost-date-time-dev
 
       - name: Build with cmake
         uses: lukka/run-cmake@v10
@@ -63,6 +68,7 @@ jobs:
           buildPreset: default
           buildPresetAdditionalArgs: "['--config', '${{ matrix.buildtype }}']"
           configurePreset: default
+          configurePresetAdditionalArgs: "['-DUSE_LUAJIT=${{ matrix.luajit == 'on' && 'ON' || 'OFF' }}']"
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4

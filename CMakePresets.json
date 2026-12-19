@@ -14,6 +14,28 @@
       ],
       "description": "Configure with vcpkg toolchain and generate Ninja project files",
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+    },
+    {
+      "name": "vcpkg-lua",
+      "inherits": [
+        "vcpkg"
+      ],
+      "cacheVariables": {
+        "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": true,
+        "VCPKG_MANIFEST_FEATURES": "lua;libmariadb",
+        "USE_LUAJIT": false
+      }
+    },
+    {
+      "name": "vcpkg-luajit",
+      "inherits": [
+        "vcpkg"
+      ],
+      "cacheVariables": {
+        "VCPKG_MANIFEST_NO_DEFAULT_FEATURES": true,
+        "VCPKG_MANIFEST_FEATURES": "luajit;libmariadb",
+        "USE_LUAJIT": true
+      }
     }
   ],
   "buildPresets": [
@@ -24,6 +46,14 @@
     {
       "name": "vcpkg",
       "configurePreset": "vcpkg"
+    },
+    {
+      "name": "vcpkg-lua",
+      "configurePreset": "vcpkg-lua"
+    },
+    {
+      "name": "vcpkg-luajit",
+      "configurePreset": "vcpkg-luajit"
     }
   ],
   "testPresets": [

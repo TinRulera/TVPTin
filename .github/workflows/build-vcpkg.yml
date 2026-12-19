@@ -46,10 +46,9 @@ jobs:
       - name: Build with CMake
         uses: lukka/run-cmake@v10
         with:
-          buildPreset: vcpkg
+          buildPreset: vcpkg-${{ matrix.luajit == 'on' && 'luajit' || 'lua' }}
           buildPresetAdditionalArgs: "['--config', '${{ matrix.buildtype }}']"
-          configurePreset: vcpkg
-          configurePresetAdditionalArgs: "['-DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON', '-DVCPKG_MANIFEST_FEATURES=${{ matrix.luajit == 'on' && 'luajit' || 'lua' }};libmariadb', '-DUSE_LUAJIT=${{ matrix.luajit == 'on' && 'ON' || 'OFF' }}']"
+          configurePreset: vcpkg-${{ matrix.luajit == 'on' && 'luajit' || 'lua' }}
 
       - name: Upload artifact binary
         uses: actions/upload-artifact@v6
