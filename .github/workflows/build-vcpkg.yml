@@ -43,6 +43,26 @@ jobs:
       - name: Run vcpkg
         uses: lukka/run-vcpkg@v11
 
+      # Connector/C 3.4.5 builds ma_tls.c with -Werror on Apple Clang.
+      - name: Keep the MariaDB const buffer diagnostic as a warning on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          overlay="$RUNNER_TEMP/tvp-triplets"
+          mkdir -p "$overlay"
+          for arch in arm64 x64; do
+            triplet="$arch-osx.cmake"
+            cp "$VCPKG_ROOT/triplets/$triplet" "$overlay/$triplet"
+            cat >> "$overlay/$triplet" <<'CMAKE'
+
+          if(PORT STREQUAL "libmariadb")
+            string(APPEND VCPKG_C_FLAGS " -Wno-error=default-const-init-var-unsafe")
+            string(APPEND VCPKG_CXX_FLAGS " -Wno-error=default-const-init-var-unsafe")
+          endif()
+          CMAKE
+          done
+          echo "VCPKG_OVERLAY_TRIPLETS=$overlay" >> "$GITHUB_ENV"
+
       - name: Build with CMake
         uses: lukka/run-cmake@v10
         with:
